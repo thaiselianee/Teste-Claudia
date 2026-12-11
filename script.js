@@ -682,8 +682,8 @@ const productLinks = {
     },
 
     "Sustentação": {
-        real: null,
-        dolar: null
+        real: "https://thaiselianee.github.io/Pagina-de-Vendas---Comunidade/",
+        dolar: "https://thaiselianee.github.io/Pagina-de-Vendas---Comunidade/"
     },
 
     "Amparo": {
@@ -737,8 +737,8 @@ async function getVisitorCurrency() {
 
 const productImages = {
     "Clareza": "images/clareza.jpg",
-    "Encerramento": "images/divorcio.jpg",
-    "Identidade": "images/desvinculacao.jpg",
+    "Encerramento": "images/divorcio.png",
+    "Identidade": "images/desvinculacao.png",
     "Sustentação": "images/comunidade.jpg",
     "Amparo": "images/blindagem.jpg"
 };
