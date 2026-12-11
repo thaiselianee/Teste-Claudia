@@ -736,11 +736,11 @@ async function getVisitorCurrency() {
 }
 
 const productImages = {
-    "Clareza": "images/clareza.jpg",
+    "Clareza": "images/clareza-kit.png",
     "Encerramento": "images/divorcio.png",
     "Identidade": "images/desvinculacao.png",
-    "Sustentação": "images/comunidade.jpg",
-    "Amparo": "images/blindagem.jpg"
+    "Sustentação": "images/comunidade.png",
+    "Amparo": "images/blindagem.png"
 };
 
 function createProductBanner(product, copy, currency) {
