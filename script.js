@@ -672,8 +672,8 @@ const productLinks = {
     },
 
     "Encerramento": {
-        real: "https://thaiselianee.github.io/Pagina-de-Vendas-Divorcio-Energetico-/",
-        dolar: "https://thaiselianee.github.io/Pagina-de-Vendas-Divorcio-Energetico-Dolar/"
+        real: "https://divorcioenergetico.claudiadem.online",
+        dolar: "https://meudivorcioenergetico.claudiadem.online"
     },
 
     "Identidade": {
