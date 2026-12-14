@@ -107,6 +107,82 @@ p {
     margin-left: 15px;
 }
 
+/* ===== FORMULÁRIO DE DADOS DO PARTICIPANTE ===== */
+
+.contact-form {
+    margin: 22px 0 25px 15px;
+    padding: 22px;
+    background: rgba(255, 253, 249, .07);
+    border: 1px solid rgba(214, 166, 95, .4);
+    border-radius: 12px;
+    animation: showContactForm .35s ease;
+}
+
+.contact-form h2 {
+    color: #fff;
+    font-size: 20px;
+    margin: 0 0 8px;
+}
+
+.contact-form > p {
+    color: #f5efe5;
+    font-size: 14px;
+    margin: 0 0 20px;
+}
+
+.contact-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.contact-field label {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.contact-field input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid rgba(214, 166, 95, .5);
+    border-radius: 8px;
+    background: #fffdf9;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.contact-field input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(214, 166, 95, .16);
+}
+
+.contact-field input::placeholder {
+    color: #a3938c;
+}
+
+.contact-form[hidden] {
+    display: none;
+}
+
+@keyframes showContactForm {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== FIM DO FORMULÁRIO DE DADOS ===== */
+
 .consent input {
     accent-color: var(--gold);
     width: 18px;
@@ -464,6 +540,7 @@ summary {
     text-align: center;
 }
 
+
 @media(max-width: 600px) {
     .app {
         padding: 35px 16px 36px;
@@ -517,4 +594,13 @@ summary {
     .product-preview img {
         max-height: 300px;
     }
+}
+
+
+.iti {
+    width: 100%;
+}
+
+.iti input {
+    width: 100%;
 }

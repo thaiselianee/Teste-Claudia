@@ -56,6 +56,12 @@ const progressEndpoint = "https://criadordigital-n8n-editor.bbw7sv.easypanel.hos
 let submissionId = null;
 let startedAt = null;
 let trackingConsent = false;
+
+let contactData = {
+    name: "",
+    email: "",
+    phone: ""
+};
 const sentMilestones = new Set();
 
 function newSubmissionId() {
@@ -75,15 +81,28 @@ function trackProgress(stage, answered) {
 
 function submissionPayload() {
     const scored = {};
+
     quizQuestions.forEach((question, index) => {
         if (question.axis === "reflexao") return;
+
         const number = questions.indexOf(question) + 1;
-        scored[`q${String(number).padStart(2, "0")}`] = points[answers[index]];
+
+        scored[`q${String(number).padStart(2, "0")}`] =
+            points[answers[index]];
     });
+
     return {
         submission_id: submissionId,
         consent: trackingConsent,
+
+        contact: {
+            name: contactData.name,
+            email: contactData.email,
+            phone: contactData.phone
+        },
+
         answers: scored,
+
         reflections: {
             q34: reflections[33],
             q35: reflections[34],
@@ -91,7 +110,6 @@ function submissionPayload() {
         }
     };
 }
-
 async function submitQuiz() {
     const response = await fetch(quizEndpoint, {
         method: "POST",
@@ -950,7 +968,6 @@ async function showResults(result) {
     });
 }
 
-
 function renderIntro() {
 
     screen.innerHTML = `
@@ -963,37 +980,87 @@ function renderIntro() {
                 Leva cerca de 6 minutos.
             </p>
 
-     
-                <p>Ao continuar, você concorda que:</p>
+            <p>Ao continuar, você concorda que:</p>
 
-                <p>
-                    • Suas respostas são recebidas pela equipe da Claudya Dem.
-                </p>
+            <p>
+                • Suas respostas são recebidas pela equipe da Claudya Dem.
+            </p>
 
-                <p>
-                    • Você pode receber conteúdos e comunicações sobre o tema, e pode pedir o cancelamento quando quiser.
-                </p>
+            <p>
+                • Você pode receber conteúdos e comunicações sobre o tema,
+                e pode pedir o cancelamento quando quiser.
+            </p>
 
-                <p>
-                    • Ao final, além da leitura do seu perfil, você vai receber a indicação de um material da Claudya Dem escolhido a partir do seu resultado.
-                </p>
+            <p>
+                • Ao final, além da leitura do seu perfil, você vai receber
+                a indicação de um material da Claudya Dem escolhido a
+                partir do seu resultado.
+            </p>
 
-                <p>
-                    Este teste é uma leitura de perfil feita a partir das suas
-                    respostas. Não é diagnóstico, não é avaliação psicológica
-                    e não substitui acompanhamento profissional.
-                </p>
-                <p>Registramos apenas marcos de progresso para melhorar o questionário, sem guardar respostas parciais.</p>
+            <p>
+                Este teste é uma leitura de perfil feita a partir das suas
+                respostas. Não é diagnóstico, não é avaliação psicológica
+                e não substitui acompanhamento profissional.
+            </p>
 
-                <div class="notice">
-                    Se você está em perigo imediato, procure ajuda local agora.
-                </div>
+            <p>
+                Registramos apenas marcos de progresso para melhorar
+                o questionário, sem guardar respostas parciais.
+            </p>
 
+            <div class="notice">
+                Se você está em perigo imediato, procure ajuda local agora.
+            </div>
 
             <label class="consent">
                 <input type="checkbox" id="consent">
                 <span>Li e concordo</span>
             </label>
+
+            <!-- FORMULÁRIO DE CONTATO -->
+
+            <div class="contact-form" id="contactForm" hidden>
+
+                <h2>Preencha seus dados para contato</h2>
+
+                <p>
+                    Informe seus dados abaixo para continuar com o teste.
+                </p>
+
+                <div class="contact-field">
+                    <label for="contactName">Nome completo</label>
+                    <input
+                        type="text"
+                        id="contactName"
+                        placeholder="Digite seu nome completo"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="contact-field">
+                    <label for="contactEmail">E-mail</label>
+                    <input
+                        type="email"
+                        id="contactEmail"
+                        placeholder="Digite seu melhor e-mail"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                    <div class="contact-field">
+                        <label for="contactPhone">Telefone / WhatsApp</label>
+                        <input
+                            type="tel"
+                            id="contactPhone"
+                            placeholder="Digite seu telefone"
+                            autocomplete="tel"
+                            required
+                        >
+                    </div>
+
+            </div>
 
             <button class="primary" id="start" disabled>
                 COMEÇAR O TESTE
@@ -1002,11 +1069,101 @@ function renderIntro() {
         </div>
     `;
 
-    document.querySelector("#consent").addEventListener("change", e => {
-        document.querySelector("#start").disabled = !e.target.checked;
+    const consent = screen.querySelector("#consent");
+    const contactForm = screen.querySelector("#contactForm");
+    const startButton = screen.querySelector("#start");
+
+    const nameInput = screen.querySelector("#contactName");
+    const emailInput = screen.querySelector("#contactEmail");
+    const phoneInput = screen.querySelector("#contactPhone");
+
+    const iti = window.intlTelInput(phoneInput, {
+        initialCountry: "br",
+        separateDialCode: false,
+        nationalMode: false,
+        autoPlaceholder: "polite",
+        loadUtils: () =>
+            import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js")
     });
 
-    document.querySelector("#start").addEventListener("click", start);
+    let phoneUtilsReady = false;
+    iti.promise.then(() => {
+        phoneUtilsReady = true;
+        validateContactForm();
+    });
+
+    // Libera o formulário depois do consentimento
+
+    consent.addEventListener("change", () => {
+
+        contactForm.hidden = !consent.checked;
+
+        startButton.disabled = true;
+
+        if (!consent.checked) {
+            contactData = {
+                name: "",
+                email: "",
+                phone: ""
+            };
+        }
+
+    });
+
+ 
+    // Verifica se todos os dados foram preenchidos corretamente
+function validateContactForm() {
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+
+    const validName = name.length >= 3 &&
+        name.split(/\s+/).filter(Boolean).length >= 2;
+
+    const validEmail = emailInput.validity.valid &&
+        email.length > 0;
+
+    let validPhone = false;
+
+    if (phoneUtilsReady) {
+        validPhone = iti.isValidNumber();
+    }
+
+    startButton.disabled = !(
+        consent.checked &&
+        validName &&
+        validEmail &&
+        validPhone
+    );
+}
+
+// Verifica os campos enquanto a pessoa digita
+nameInput.addEventListener("input", validateContactForm);
+emailInput.addEventListener("input", validateContactForm);
+phoneInput.addEventListener("input", validateContactForm);
+phoneInput.addEventListener("countrychange", validateContactForm);
+    // Verifica os campos enquanto a pessoa digita
+
+    nameInput.addEventListener("input", validateContactForm);
+    emailInput.addEventListener("input", validateContactForm);
+
+    // Inicia o teste somente com os dados válidos
+
+    startButton.addEventListener("click", () => {
+
+        validateContactForm();
+
+        if (startButton.disabled || !consent.checked) return;
+
+            contactData = {
+            name: nameInput.value.trim(),
+            email: emailInput.value.trim(),
+            phone: iti.getNumber()
+        };
+
+        start();
+
+    });
+
 }
 
 renderIntro();
